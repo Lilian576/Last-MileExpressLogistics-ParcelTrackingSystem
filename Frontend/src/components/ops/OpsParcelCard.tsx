@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { AssignCourierInput, OPS_ACTIONS, OPS_WAITING_NOTE, OpsHub, OpsParcel, OpsRole, OpsStatusUpdate } from "../../types/ops";
 import { ParcelStatus, STATUS_LABEL, TERMINAL_STATUSES } from "../../types/parcel";
 import { PROVINCES, provinceToLatLng } from "../../lib/geo";
+import { Select } from "../shared/Select";
 
 const WARN: ParcelStatus[] = ["DELIVERY_FAILED", "RETURNING", "RETURNED", "CANCELLED", "LOST"];
 function tone(status: ParcelStatus): "ok" | "warn" | "pending" {
@@ -74,24 +75,34 @@ export function OpsParcelCard({ parcel, role, hubs, busy, error, info, onStatusA
       </div>
 
       {(canAssign || canReceive) && (
-        <label className="ops-assign">
-          {canAssign ? "Hub phụ trách giao hàng" : "Hub tiếp nhận"}
-          <select value={selectedHub?.id ?? ""} onChange={(event) => setHubId(event.target.value)} disabled={busy}>
-            <option value="">Chọn hub</option>
-            {hubs.map((hub) => <option key={hub.id} value={hub.id}>{hub.name}</option>)}
-          </select>
-        </label>
+        <div className="ops-assign">
+          <span className="ops-assign-label">{canAssign ? "Hub phụ trách giao hàng" : "Hub tiếp nhận"}</span>
+          <Select
+            value={selectedHub?.id ?? ""}
+            onChange={setHubId}
+            options={hubs.map((hub) => ({ value: hub.id, label: hub.name }))}
+            placeholder="Chọn hub"
+            ariaLabel={canAssign ? "Hub phụ trách giao hàng" : "Hub tiếp nhận"}
+            disabled={busy}
+            searchable={hubs.length > 6}
+            searchPlaceholder="Tìm hub..."
+          />
+        </div>
       )}
 
       {canAssign && needsCoordinates && (
         <div className="ops-assign">
           <div className="muted">Điểm lấy hàng (toạ độ bắt buộc để chọn tài xế gần nhất):</div>
           <div className="ops-assign-row">
-            <select aria-label="Tỉnh/thành điểm lấy hàng" value={province} onChange={(e) => pickProvince(e.target.value)} disabled={busy}>
-              {PROVINCES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
+            <Select
+              value={province}
+              onChange={pickProvince}
+              options={PROVINCES}
+              ariaLabel="Tỉnh/thành điểm lấy hàng"
+              disabled={busy}
+              searchable
+              searchPlaceholder="Tìm tỉnh/thành..."
+            />
             <input aria-label="Vĩ độ" value={lat} onChange={(e) => setLat(e.target.value)} disabled={busy} inputMode="decimal" />
             <input aria-label="Kinh độ" value={lng} onChange={(e) => setLng(e.target.value)} disabled={busy} inputMode="decimal" />
           </div>

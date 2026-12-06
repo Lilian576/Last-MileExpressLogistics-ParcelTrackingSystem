@@ -1,5 +1,6 @@
 import { Address } from "../../types/parcel";
 import { Field } from "../shared/Field";
+import { Select } from "../shared/Select";
 import { PROVINCES } from "../../lib/geo"; // cùng bảng toạ độ dùng để tính phí
 
 interface Props {
@@ -41,14 +42,15 @@ function AddressForm({
           />
         </Field>
         <Field label="Tỉnh / Thành phố" error={errors[`${prefix}.province`]}>
-          <select value={value.province} onChange={(e) => onChange(prefix, "province", e.target.value)}>
-            <option value="">-- Chọn --</option>
-            {PROVINCES.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={value.province}
+            onChange={(v) => onChange(prefix, "province", v)}
+            options={PROVINCES}
+            placeholder="-- Chọn tỉnh/thành --"
+            ariaLabel={`Tỉnh / Thành phố (${title.replace(/^\S+\s/, "")})`}
+            searchable
+            searchPlaceholder="Tìm tỉnh/thành..."
+          />
         </Field>
       </div>
       <Field label="Địa chỉ chi tiết" error={errors[`${prefix}.addressLine`]}>

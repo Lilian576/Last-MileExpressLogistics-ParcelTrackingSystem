@@ -16,15 +16,17 @@ describe("Wizard", () => {
     const { container } = render(<MemoryRouter><Wizard /></MemoryRouter>);
 
     const text = container.querySelectorAll<HTMLInputElement>("input");
-    const selects = container.querySelectorAll<HTMLSelectElement>("select");
     // thứ tự: sender(name, phone, addr), receiver(name, phone, addr)
     await user.type(text[0], "Nguyen A");
     await user.type(text[1], "0901234567");
-    await user.selectOptions(selects[0], "TP. Hồ Chí Minh");
+    await user.click(screen.getAllByRole("combobox", { name: /Tỉnh/ })[0]);
+    await user.click(screen.getByRole("option", { name: "TP. Hồ Chí Minh" }));
     await user.type(text[2], "1 Le Loi");
     await user.type(text[3], "Tran B");
     await user.type(text[4], "0907654321");
-    await user.selectOptions(selects[1], "Hà Nội");
+    await user.click(screen.getAllByRole("combobox", { name: /Tỉnh/ })[1]);
+    await user.type(screen.getByPlaceholderText("Tìm tỉnh/thành..."), "ha noi");
+    await user.click(screen.getByRole("option", { name: "Hà Nội" }));
     await user.type(text[5], "2 Hang Bai");
     await user.click(screen.getByText(/Tiếp tục/));
 

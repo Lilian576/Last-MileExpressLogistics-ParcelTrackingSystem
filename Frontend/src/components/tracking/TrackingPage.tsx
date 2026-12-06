@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { Parcel, ParcelLocationUpdate, ParcelStatus, TERMINAL_STATUSES } from "../../types/parcel";
 import { subscribeToParcelRealtime, trackParcel, USE_MOCK } from "../../api/parcelApi";
 import { mockForceTransition } from "../../api/mockBackend";
 import { Timeline } from "./Timeline";
-import { DriverMap } from "./DriverMap";
+// MapLibre khá nặng nên chỉ tải khi thật sự cần hiển thị bản đồ
+const DriverMap = lazy(() => import("./DriverMap").then((m) => ({ default: m.DriverMap })));
 
 type LoadState = "idle" | "loading" | "ready" | "notfound" | "error";
 
@@ -110,12 +111,18 @@ export function TrackingPage() {
       </h3>
 
       <form onSubmit={handleSearch} className="search-row" style={{ marginBottom: 20 }}>
-        <input
-          value={inputCode}
-          onChange={(e) => setInputCode(e.target.value)}
-          placeholder="Nhập mã vận đơn (VD: PCL1786000000000)"
-          aria-label="Mã vận đơn"
-        />
+        <div className="search-box">
+          <svg className="search-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <input
+            value={inputCode}
+            onChange={(e) => setInputCode(e.target.value)}
+            placeholder="Nhập mã vận đơn (VD: PCL1786000000000)"
+            aria-label="Mã vận đơn"
+          />
+        </div>
         <button className="btn btn-primary" type="submit">
           Tra cứu
         </button>
@@ -154,7 +161,7 @@ export function TrackingPage() {
               {lastSyncedAt && ` (đồng bộ lần cuối lúc ${fmtTime(lastSyncedAt)})`}.
             </div>
           )}
-          {syncError && !offline && (
+          {syncError && (
             <div className="notice notice-warn" role="alert">
               Chưa đồng bộ được dữ liệu mới nhất: {syncError}
             </div>
@@ -173,7 +180,9 @@ export function TrackingPage() {
             <div style={{ marginTop: 16 }}>
               {location ? (
                 <>
-                  <DriverMap location={location} />
+                  <Suspense fallback={<div className="driver-map driver-map-fallback muted">Đang tải bản đồ...</div>}>
+                    <DriverMap location={location} />
+                  </Suspense>
                   <div className="muted" style={{ marginTop: 6 }}>
                     📍 {offline ? "Vị trí gần nhất đã nhận" : "Vị trí tài xế"}: {location.latitude.toFixed(5)},{" "}
                     {location.longitude.toFixed(5)} · cập nhật lúc {fmtTime(location.timestamp)}
