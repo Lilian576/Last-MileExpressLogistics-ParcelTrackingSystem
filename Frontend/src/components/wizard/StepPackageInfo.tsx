@@ -1,5 +1,6 @@
 import { PackageInfo } from "../../types/parcel";
 import { Field } from "../shared/Field";
+import { Select } from "../shared/Select";
 
 interface Props {
   value: PackageInfo;
@@ -19,13 +20,12 @@ export function StepPackageInfo({ value, errors, onChange }: Props) {
   return (
     <div>
       <Field label="Loại hàng">
-        <select value={value.category} onChange={(e) => onChange("category", e.target.value)}>
-          {CATEGORIES.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={value.category}
+          onChange={(v) => onChange("category", v)}
+          options={CATEGORIES}
+          ariaLabel="Loại hàng"
+        />
       </Field>
 
       <div className="field-row">

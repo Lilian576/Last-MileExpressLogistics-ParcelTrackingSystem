@@ -39,7 +39,8 @@ describe("OpsParcelCard — thao tác theo trạng thái và quyền", () => {
     const { onAssign } = setup("CREATED", "admin");
     const button = screen.getByRole("button", { name: "Gán tài xế gần nhất" });
     expect(button).toBeDisabled();
-    await userEvent.selectOptions(screen.getByLabelText("Hub phụ trách giao hàng"), "hub-1");
+    await userEvent.click(screen.getByRole("combobox", { name: "Hub phụ trách giao hàng" }));
+    await userEvent.click(screen.getByRole("option", { name: "Hub 1" }));
     await userEvent.click(button);
     expect(onAssign).toHaveBeenCalledWith(expect.objectContaining({ id: "id-1" }), {
       destinationHubId: "hub-1", pickupLat: 10.7769, pickupLng: 106.7009,
@@ -49,7 +50,8 @@ describe("OpsParcelCard — thao tác theo trạng thái và quyền", () => {
   it("đơn có tọa độ đã lưu chỉ gửi hub đích", async () => {
     const { onAssign } = setup("CREATED", "admin", { senderLat: "10.5", senderLng: "106.7" });
     expect(screen.queryByLabelText("Vĩ độ")).not.toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText("Hub phụ trách giao hàng"), "hub-1");
+    await userEvent.click(screen.getByRole("combobox", { name: "Hub phụ trách giao hàng" }));
+    await userEvent.click(screen.getByRole("option", { name: "Hub 1" }));
     await userEvent.click(screen.getByRole("button", { name: "Gán tài xế gần nhất" }));
     expect(onAssign).toHaveBeenCalledWith(expect.anything(), { destinationHubId: "hub-1" });
   });
@@ -62,7 +64,8 @@ describe("OpsParcelCard — thao tác theo trạng thái và quyền", () => {
 
   it("toạ độ không hợp lệ -> khóa nút gán", async () => {
     setup("CREATED", "admin");
-    await userEvent.selectOptions(screen.getByLabelText("Hub phụ trách giao hàng"), "hub-1");
+    await userEvent.click(screen.getByRole("combobox", { name: "Hub phụ trách giao hàng" }));
+    await userEvent.click(screen.getByRole("option", { name: "Hub 1" }));
     const lat = screen.getByLabelText("Vĩ độ");
     await userEvent.clear(lat);
     await userEvent.type(lat, "999");
@@ -73,7 +76,8 @@ describe("OpsParcelCard — thao tác theo trạng thái và quyền", () => {
     const { onStatusAction } = setup("IN_TRANSIT", "warehouse_staff");
     const btn = screen.getByRole("button", { name: "Tiếp nhận tại hub" });
     expect(btn).toBeDisabled();
-    await userEvent.selectOptions(screen.getByLabelText("Hub tiếp nhận"), "hub-1");
+    await userEvent.click(screen.getByRole("combobox", { name: "Hub tiếp nhận" }));
+    await userEvent.click(screen.getByRole("option", { name: "Hub 1" }));
     await userEvent.click(screen.getByRole("checkbox"));
     await userEvent.click(btn);
     expect(onStatusAction).toHaveBeenCalledWith(expect.anything(), { event: "arrive_at_hub", hubId: "hub-1" });

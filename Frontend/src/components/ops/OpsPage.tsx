@@ -7,6 +7,7 @@ import { clearOpsSession, getOpsSession } from "../../lib/opsSession";
 import { AssignCourierInput, OPS_ROLE_LABEL, OpsHub, OpsParcel, OpsRole, OpsStatusUpdate } from "../../types/ops";
 import { ParcelStatus, STATUS_LABEL } from "../../types/parcel";
 import { OpsParcelCard } from "./OpsParcelCard";
+import { Select } from "../shared/Select";
 
 const REFRESH_MS = 15000;
 
@@ -135,20 +136,29 @@ export function OpsPage() {
       )}
 
       <div className="search-row" style={{ marginBottom: 16 }}>
-        <input
-          aria-label="Tìm đơn"
-          placeholder="Tìm theo mã vận đơn, tên hoặc SĐT người nhận"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <select aria-label="Lọc theo trạng thái" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as ParcelStatus | "ALL")}>
-          <option value="ALL">Mọi trạng thái</option>
-          {(Object.keys(STATUS_LABEL) as ParcelStatus[]).map((s) => (
-            <option key={s} value={s}>
-              {STATUS_LABEL[s]}
-            </option>
-          ))}
-        </select>
+        <div className="search-box">
+          <svg className="search-icon" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+            <circle cx="7" cy="7" r="4.6" fill="none" stroke="currentColor" strokeWidth="1.6" />
+            <path d="M10.6 10.6L14 14" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+          <input
+            aria-label="Tìm đơn"
+            placeholder="Tìm theo mã vận đơn, tên hoặc SĐT người nhận"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
+        <div className="search-filter">
+          <Select
+            ariaLabel="Lọc theo trạng thái"
+            value={statusFilter}
+            onChange={(v) => setStatusFilter(v as ParcelStatus | "ALL")}
+            options={[
+              { value: "ALL", label: "Mọi trạng thái" },
+              ...(Object.keys(STATUS_LABEL) as ParcelStatus[]).map((s) => ({ value: s, label: STATUS_LABEL[s] })),
+            ]}
+          />
+        </div>
       </div>
 
       {parcels === null && !loadError && !USE_MOCK && <div className="muted">Đang tải danh sách đơn...</div>}
