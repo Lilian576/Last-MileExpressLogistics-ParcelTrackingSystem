@@ -1,39 +1,50 @@
 # M4 - Checklist nghiệm thu
 
-**Cập nhật:** 2026-11-26 18:21 +07:00  
-**Tóm tắt:** Q01/Q02 có CI và Compose evidence xanh trên SHA ứng viên bên dưới. Q03 đã xác nhận luồng giao hàng trên ứng viên; reconnect sau bản sửa mới nhất vẫn chưa xác minh.
+## Nghiệm thu frontend sau merge — 07/12/2026
 
-## SHA và CI
+- **Commit đã nghiệm thu:** `87e15c2be5300a9ea57d98c5daeb51b77df21d28`.
+- **Môi trường:** Chromium, frontend và backend thật, PostgreSQL 15 tạm.
+- **Menu, tên tài khoản và đăng xuất:** PASS với khách hàng, tài xế, quản trị viên và nhân viên kho. Khi phiên khách hàng và quản trị viên cùng tồn tại, đăng xuất quản trị viên vẫn giữ phiên khách hàng.
+- **Q03-04 — Kết nối lại:** PASS với GPS giả lập. Khi tab khách offline, backend vẫn nhận vị trí tài xế. Sau khi khôi phục mạng, cùng tab khách tự hiển thị vị trí bị lỡ lúc 12:23:50 và nhận tiếp vị trí mới lúc 12:24:01 (giờ Việt Nam), không tải lại trang.
+- **GPS phần cứng:** Chưa xác minh trong lượt này.
+- **Minh chứng:** Ảnh và log nằm trong gói `CloudShip_Nghiem_thu_87e15c2.zip` đi kèm hồ sơ bàn giao.
+- **Kiểm thử tự động:** [LastMile CI #122](https://github.com/Lilian576/Last-MileExpressLogistics-ParcelTrackingSystem/actions/runs/47675794085) đã chạy thành công trên cùng commit.
+
+## Hồ sơ nghiệm thu ngày 26/11/2026
+
+**Thời điểm ghi nhận:** 18:21, giờ Việt Nam.  
+**Tóm tắt:** Q01/Q02 có kết quả CI và Docker Compose đạt trên SHA ứng viên. Q03 xác nhận luồng giao thành công. Ca kết nối lại chưa xác minh được trong lượt này và đã được kiểm tra lại vào ngày 07/12 như ghi ở trên.
+
+### SHA và CI
 
 - **SHA ứng viên đã nghiệm thu:** `9b2603aa8fb9e08db3d5f355beefe41bb9ed3d9a`.
-- **CI:** [Run #115](https://github.com/Lilian576/Last-MileExpressLogistics/actions/runs/45773545059) xanh trên SHA ứng viên.
-- **CI tests/coverage:** backend 57/57 unit tests, line coverage 75.09%; Jest E2E 5 tests và Playwright API 2 tests đạt. Frontend lint, test, build và backend build đạt.
-- **Compose:** `docker compose up --build -d` thành công; PostgreSQL healthy, 5 migration và seed thành công, API trả HTTP 200.
-- **Bằng chứng:** [Compose log](./evidence/q03-compose-9b2603a.log), [DB verification](./evidence/q03-db-verification-9b2603a.log).
+- **CI:** [LastMile CI #115](https://github.com/Lilian576/Last-MileExpressLogistics-ParcelTrackingSystem/actions/runs/45773545059) chạy thành công trên SHA ứng viên.
+- **Kiểm thử tự động:** Backend đạt 57/57 kiểm thử đơn vị với độ bao phủ dòng mã 75,09%. Cả 5 ca Jest E2E và 2 ca Playwright API đều đạt. Kiểm tra lint, test, build frontend và build backend đều đạt.
+- **Docker Compose:** `docker compose up --build -d` chạy thành công. PostgreSQL báo `healthy`, cả 5 migration và seed hoàn tất, API trả HTTP 200.
+- **Minh chứng:** [Log Docker Compose](./evidence/q03-compose-9b2603a.log) và [log đối chiếu cơ sở dữ liệu](./evidence/q03-db-verification-9b2603a.log).
 
-## Q03 — Kết quả hiện tại
+### Q03 — Luồng giao hàng và cập nhật trạng thái
 
-### Đã xác nhận trên SHA ứng viên
+- Luồng giao diện từ tạo đơn đến `DELIVERED` đạt. Cơ sở dữ liệu xác nhận trạng thái cuối `DELIVERED`, phân công lấy hàng và giao chặng cuối đã hoàn tất, lịch sử có đủ 7 trạng thái.
+- Trang khách nhận thay đổi trạng thái mà không cần F5. Năm thời gian quan sát được lần lượt là **100, 101, 180, 105 và 213 ms**. Đây là số đo gần đúng từ lượt nghiệm thu, chưa đo độ trễ từ thao tác đến khi giao diện hiển thị bằng công cụ chuyên dụng.
+- Ảnh minh chứng: [trang khách](./evidence/q03-customer-delivered.png), [trang tài xế](./evidence/q03-driver-delivered.png) và [màn hình vận hành](./evidence/q03-ops-delivered.png).
 
-- Luồng UI từ tạo đơn đến `DELIVERED` đạt. DB xác nhận trạng thái cuối `DELIVERED`, pickup/last-mile assignment hoàn tất và lịch sử đủ 7 trạng thái.
-- Khách nhận thay đổi trạng thái không cần F5. Năm lượt đo quan sát được: **100, 101, 180, 105, 213 ms**; đây là số đo gần đúng, không phải phép đo click-to-paint chuyên dụng.
-- Ảnh: [khách DELIVERED](./evidence/q03-customer-delivered.png), [tài xế DELIVERED](./evidence/q03-driver-delivered.png), [ops DELIVERED](./evidence/q03-ops-delivered.png).
+### Q03 — Kết nối lại chưa xác minh ở lượt 26/11
 
-### Reconnect sau bản sửa GPS — CHƯA XÁC MINH
+- **Đơn kiểm tra:** `PCL19443f19944ab74cbac02dc02249d44f`, trạng thái `OUT_FOR_DELIVERY`, tài xế Demo Shipper 2 đã bật chia sẻ vị trí.
+- **Quan sát:** Khoảng 18:13, giao diện tài xế hiển thị nhãn `GPS thiết bị` và mốc gửi tăng từ 18:13:31 lên 18:13:51. Tab khách vẫn báo mất kết nối, giữ vị trí cũ `10.78123, 106.70568` từ 16:16:07. Nhãn trên giao diện chưa đủ để xác minh nguồn GPS phần cứng.
+- **Điều kiện kiểm tra:** DevTools trên tab khách hiển thị `Disabled: No throttling`, nhưng yêu cầu vẫn lỗi `net::ERR_INTERNET_DISCONNECTED` hoặc `TypeError: Failed to fetch`. Không bấm F5 và không bấm giao thành công.
+- **Kết quả:** Chưa quan sát được khách tự đồng bộ vị trí bị lỡ hoặc nhận vị trí mới. Vì tab khách chưa khôi phục mạng, chưa đủ căn cứ để xác định nguyên nhân thuộc ứng dụng.
 
-- **Đơn kiểm tra:** `PCL19443f19944ab74cbac02dc02249d44f`, `OUT_FOR_DELIVERY`; tài xế Demo Shipper 2, chia sẻ vị trí bật.
-- **Lượt gần nhất:** khoảng 18:13 +07. UI tài xế ghi `GPS thiết bị`, mốc gửi tăng từ 18:13:31 lên 18:13:51. Tab khách vẫn báo mất kết nối, giữ vị trí cũ `10.78123, 106.70568` (16:16:07).
-- DevTools của tab khách hiển thị `Disabled: No throttling`, nhưng request vẫn lỗi `net::ERR_INTERNET_DISCONNECTED` / `TypeError: Failed to fetch`. Không F5 và không bấm giao thành công.
-- Không xác nhận được khách tự đồng bộ vị trí bị lỡ hoặc nhận tick mới. Chưa thể kết luận lỗi thuộc ứng dụng vì mạng của tab chưa hoạt động trở lại.
-- GPS phần cứng thật **chưa xác minh**; nhãn “GPS thiết bị” trên UI không tự chứng minh nguồn GPS vật lý.
+### Bản sửa và kiểm thử tại thời điểm 26/11
 
-### Bản sửa và giới hạn
+- Frontend lấy vị trí GPS từ dữ liệu tra cứu, đồng bộ sau khi máy chủ xác nhận đã tham gia phòng theo dõi, bỏ qua tọa độ cũ và chỉ báo kết nối thời gian thực sau khi tham gia phòng thành công.
+- Kiểm thử tự động trên mã đã sửa tại thời điểm đó: frontend đạt **16/16** ca tracking và reconnect, lint và build đạt. Backend đạt **15/15** ca trong `parcels.service.spec.ts` và build đạt.
+- Tại thời điểm ghi nhận, các thay đổi trên chưa được commit và SHA của frontend đang chạy tại `localhost:5174` chưa được xác minh. Vì vậy, lượt quan sát trên giao diện ngày 26/11 chưa đủ căn cứ để kết luận bản sửa reconnect đã đạt.
 
-- Đã sửa frontend để ánh xạ GPS từ tracking snapshot, đồng bộ snapshot sau khi server ACK vào room, bỏ qua tọa độ cũ và chỉ báo realtime sau khi join room thành công.
-- Kiểm tra tự động trên source đã sửa: frontend tracking/reconnect **16/16**, lint/build đạt; backend `parcels.service.spec.ts` **15/15**, build đạt.
-- Các thay đổi source chưa commit; SHA frontend đang phục vụ tại `localhost:5174` chưa xác minh. Vì vậy chưa thể khẳng định lượt UI reconnect chạy bản sửa.
-- **Kết luận Q03:** luồng giao hàng tới `DELIVERED` đã đạt trên SHA ứng viên; reconnect sau bản sửa và GPS phần cứng còn mở. Không đánh dấu nghiệm thu Q03 hoàn tất.
+## Cách chạy lại ca Q03-04
 
-## Việc còn lại
-
-Khởi động frontend từ checkout chứa bản sửa với `VITE_USE_MOCK=false`, xác nhận runtime SHA/cấu hình, rồi chạy lại trên cùng tab khách: Offline → tài xế gửi GPS → `Disabled: No throttling`, không F5. Chỉ chốt reconnect PASS khi khách tự hiển thị vị trí mới nhất sau reconnect và tiếp tục nhận tick mới; lưu SHA cùng ảnh/clip của lượt đó.
+1. Khởi động frontend và backend từ phiên bản cần nghiệm thu. Đặt `VITE_USE_MOCK=false` và ghi SHA thực tế của bản đang chạy.
+2. Mở trang tài xế và trang tra cứu khách ở hai tab riêng. Chỉ chuyển tab khách sang `Offline`. Giữ tab tài xế online và đợi tài xế gửi vị trí mới.
+3. Chuyển cùng tab khách về `No throttling`, không bấm F5. Kiểm tra khách tự hiển thị vị trí bị lỡ và tiếp tục nhận vị trí mới sau đó.
+4. Ghi kết quả PASS khi quan sát được cả hai lần cập nhật. Lưu SHA, nguồn GPS và ảnh hoặc video của lượt kiểm tra.
