@@ -339,9 +339,10 @@ export class ParcelsService {
 
       const data: Prisma.ParcelUncheckedUpdateInput = {};
       if (hub) data.currentLocationId = hub.id;
-      if (event === TransitionEvent.CONFIRM_DELIVERY)
+      if (event === TransitionEvent.CONFIRM_DELIVERY) {
         data.deliveryProof = proof;
-      data.deliveredAt = new Date();
+        data.deliveredAt = new Date();
+      }
       if (event === TransitionEvent.REPORT_FAILED_DELIVERY) {
         data.failedAttemptCount = { increment: 1 };
       }

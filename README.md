@@ -1,14 +1,14 @@
-# Last-MileExpressLogistics-ParcelTrackingSystem
+# Last-Mile Express Logistics & Parcel Tracking System
 
-- **Tên đề tài:** `Last-MileExpressLogistics-ParcelTrackingSystem`
-- **Tên ứng dụng web của nhóm:** CloudShip
+- **Tên đề tài:** *Last-Mile Express Logistics & Parcel Tracking System*
+- **Tên ứng dụng web của nhóm:** **CloudShip**
 - **Tên tiếng Việt:** Hệ thống quản lý giao hàng chặng cuối và theo dõi kiện hàng
 - **Môn học:** Công nghệ phần mềm (502045), Nhóm 9, Đại học Tôn Đức Thắng
 - **Giảng viên hướng dẫn:** ThS. Võ Thị Kim Anh
 
 CloudShip hỗ trợ tạo đơn, tính phí, phân công tài xế, xử lý tại trung tâm phân loại (hub) và theo dõi kiện hàng đến khi giao. Hướng dẫn dưới đây dùng cho bản chạy cục bộ.
 
-## Chức năng theo vai tr
+## Chức năng theo vai trò
 
 | Người dùng | Thao tác chính |
 |---|---|
@@ -98,8 +98,7 @@ Frontend/           Giao diện khách, tài xế và vận hành
 backend/            API, gateway, Prisma, seed và kiểm thử backend
 docs/               SRS, User Story, UML, OpenAPI và minh chứng
 .github/workflows/  Quy trình kiểm thử tự động
-TEAM.md             Phân công
-README.md           Hướng dẫn bàn giao
+README.md           Hướng dẫn cài đặt, chạy và kiểm thử
 ```
 
 ## Kiểm thử và nghiệm thu
@@ -112,19 +111,10 @@ README.md           Hướng dẫn bàn giao
 
 [Checklist M4 trên repo](./docs/M4_ACCEPTANCE_CHECKLIST.md) ghi nhận một lượt cũ chưa xác minh reconnect. Kết quả ngày 07/12 là lượt riêng trên SHA mới. Chưa xác minh GPS phần cứng trong lượt này. Để chạy kiểm thử giao diện, dùng `npm test` trong `Frontend/`. Với backend, dùng `npm test -- --runInBand` trong `backend/` sau khi cài phụ thuộc. Các bước chuẩn bị PostgreSQL, migration, seed và chạy E2E xem trong workflow CI.
 
-## Quy trình phát triển và phân công
+## Tài liệu dự án
 
-Nhóm truy vết từ [SRS](./docs/SRS.md) và [User Story](./docs/issues/README.md) qua [UML/ERD](./docs/uml/README.md), hợp đồng API, hiện thực trên nhánh tính năng, Pull Request, CI và nghiệm thu. Xem [hồ sơ Git](./docs/GIT_SUBMISSION.md) và [phân công](./TEAM.md).
+Các tài liệu kỹ thuật và nghiệm thu được lưu trong `docs/`: [SRS](./docs/SRS.md), [User Story](./docs/issues/README.md), [mô hình UML/ERD](./docs/uml/README.md), [OpenAPI](./docs/openapi-spec.yaml), [hướng dẫn tích hợp](./docs/INTEGRATION.md), [hồ sơ Git](./docs/GIT_SUBMISSION.md) và [checklist nghiệm thu](./docs/M4_ACCEPTANCE_CHECKLIST.md).
 
-| Thành viên | Phụ trách |
-|---|---|
-| M1 · Hoàng Ngọc Mỹ Anh | Giao diện, tracking và trải nghiệm theo vai trò |
-| M2 · Lê Thị Như Quỳnh | API tính phí, vòng đời đơn, gán tài xế, realtime, webhook và tích hợp |
-| M3 · Nguyễn Hoàng Thảo Vy | Prisma/PostgreSQL, máy trạng thái, xác thực và tài liệu thiết kế/API |
-| M4 · Phạm Gia Liêm | Kiểm thử tự động, CI, Docker và nghiệm thu |
+## Giới hạn hiện tại
 
-## Hạn chế và tài liệu bàn giao
-
-Điều phối dùng khoảng cách Haversine để chọn tài xế khả dụng. Các phép chuyển xử lý giao lại và quá hạn đã có quy tắc nhưng chưa có tác vụ nền tự kích hoạt. Chưa có kết quả kiểm thử tải được xác minh để công bố. Khi đưa ra môi trường công khai, cần rà lại CORS, giới hạn tần suất và quyền tham gia phòng tracking.
-
-Báo cáo cuối kỳ và gói minh chứng nghiệm thu đi kèm hồ sơ nộp môn. Tài liệu trong repo gồm [SRS](./docs/SRS.md), [mô hình UML/ERD](./docs/uml/README.md), [OpenAPI](./docs/openapi-spec.yaml) và [hướng dẫn tích hợp](./docs/INTEGRATION.md).
+Điều phối dùng khoảng cách Haversine để chọn tài xế khả dụng. Các phép chuyển xử lý giao lại và quá hạn đã có quy tắc nhưng chưa có tác vụ nền tự kích hoạt. Chưa có kết quả kiểm thử tải được xác minh để công bố. Khi triển khai công khai, cần rà soát CORS, giới hạn tần suất và quyền tham gia phòng theo dõi.

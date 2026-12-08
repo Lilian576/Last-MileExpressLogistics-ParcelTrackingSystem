@@ -4,8 +4,12 @@ import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // Cho phép Frontend (Vite dev :5173) gọi REST. Production: đặt CORS_ORIGIN=https://domain1,https://domain2
-  app.enableCors({ origin: process.env.CORS_ORIGIN?.split(',') ?? true });
+  // Cho phép giao diện cục bộ; môi trường triển khai cần khai báo rõ các origin được phép.
+  const corsOrigins = (process.env.CORS_ORIGIN ?? 'http://localhost:5173')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  app.enableCors({ origin: corsOrigins });
   app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
   await app.listen(process.env.PORT ?? 3000);
 }

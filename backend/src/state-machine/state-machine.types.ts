@@ -43,7 +43,7 @@ export interface TransitionContext {
   isFinalHub?: boolean;
   /** Số giờ kể từ lần cập nhật trạng thái gần nhất (dùng cho sla_timeout) */
   hoursSinceLastUpdate?: number;
-  /** Có bằng chứng giao hàng (ảnh/chữ ký) không (dùng cho confirm_delivery) */
+  /** Có chuỗi deliveryProofRef không rỗng cho confirm_delivery không. */
   hasDeliveryProof?: boolean;
   /** Số lần giao thất bại hiện tại của parcel (failed_attempt_count) */
   failedAttemptCount?: number;

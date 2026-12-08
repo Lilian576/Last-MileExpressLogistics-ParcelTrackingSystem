@@ -124,7 +124,7 @@ export const TRANSITION_TABLE: TransitionDefinition[] = [
     to: ParcelStatus.DELIVERED,
     event: TransitionEvent.CONFIRM_DELIVERY,
     allowedActors: ['shipper'],
-    guardDescription: 'Có bằng chứng giao (ảnh/chữ ký)',
+    guardDescription: 'Có mã tham chiếu bằng chứng giao không rỗng',
     sideEffect: 'delivery_assignments.status=completed; thông báo customer',
     guard: (ctx) => ctx.hasDeliveryProof === true,
   },

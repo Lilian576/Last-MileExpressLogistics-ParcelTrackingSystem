@@ -333,7 +333,7 @@ export async function mockDriverUpdateStatus(
     throw new Error(`Không tồn tại transition từ trạng thái '${parcel.currentStatus}' với event '${event}'`);
   }
   if (action.needsProof && context.hasDeliveryProof !== true) {
-    throw new Error("Điều kiện không thỏa mãn: Có bằng chứng giao (ảnh/chữ ký)");
+    throw new Error("Điều kiện không thỏa mãn: Cần mã tham chiếu bằng chứng giao");
   }
   applyTransition(parcel, action.to);
   return { currentStatus: action.to };
