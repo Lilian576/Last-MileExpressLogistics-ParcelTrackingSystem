@@ -1,6 +1,6 @@
 # Hợp đồng tích hợp cuối kỳ
 
-Đối chiếu develop a230451 ngày 25/11/2026 sau PR #34. OpenAPI tại [openapi-spec.yaml](openapi-spec.yaml). Payload bên dưới lấy từ DTO, ParcelsService, TrackingGateway và ParcelNotifierService của cùng mốc. Kết quả nghiệm thu và SHA/tag nộp cuối chờ Liêm cùng người chốt release xác nhận.
+Tài liệu này ghi nhận hợp đồng tích hợp ở mốc develop `a230451` ngày 25/11/2026 sau PR #34; đây là mốc lịch sử, không phải SHA của ZIP mã nguồn này. OpenAPI tại [openapi-spec.yaml](openapi-spec.yaml). Các đoạn hợp đồng được đối chiếu với DTO, ParcelsService, TrackingGateway và ParcelNotifierService. Kết quả nghiệm thu phải gắn với đúng commit được kiểm tra.
 
 ## REST và quyền
 
@@ -92,7 +92,7 @@ Parcel lưu feeVnd và senderLat/Lng, receiverLat/Lng lúc tạo. fee giữ tron
 | Hủy trước lấy | Đóng assignment bằng cancelled |
 | Giao thất bại | Tăng failedAttemptCount |
 
-Job SLA/retry, ticket khiếu nại và vận hành trả hàng đầy đủ vẫn cần nghiệm thu riêng. deliveredAt hiện được gán ở mọi lần updateStatus trong code a230451, vì vậy chưa dùng riêng cột này làm bằng chứng thời điểm giao thành công.
+Job tự động SLA/retry, ticket khiếu nại và toàn bộ vận hành trả hàng vẫn cần nghiệm thu riêng. Trong mã nguồn đóng gói hiện tại, `deliveredAt` chỉ được gán khi event là `confirm_delivery`; không dùng trường này để suy ra thời điểm giao cho dữ liệu lịch sử chưa có giá trị.
 
 ## Hook và Socket.IO
 
@@ -181,4 +181,4 @@ Trong backend, đặt DATABASE_URL tới DB demo, JWT_SECRET riêng, DEMO_SEED_P
 
 Seed có customer@example.test, warehouse@example.test, admin@example.test, shipper1@example.test, shipper2@example.test và demo-hub-q7/demo-hub-q1. Tài khoản mới dùng DEMO_SEED_PASSWORD. Seed lại giữ nguyên mật khẩu, vị trí và hub đã tồn tại.
 
-Rate limit HTTP mặc định 120 request/60 giây, quota auth 10/60 giây dùng chung login/register. Quota lưu một process, không dùng chung nhiều replica. Các kết quả migrate/seed/unit trước đây nằm trong GIT_SUBMISSION.md. Chờ Q03 để gắn link CI và ảnh/video của đúng SHA/tag nộp.
+Rate limit HTTP mặc định 120 request/60 giây, quota auth 10/60 giây dùng chung login/register. Quota lưu một process, không dùng chung nhiều replica. Các kết quả kiểm thử và nghiệm thu được ghi theo từng SHA trong [GIT_SUBMISSION.md](./GIT_SUBMISSION.md) và [checklist M4](./M4_ACCEPTANCE_CHECKLIST.md). Không suy rộng kết quả của một SHA sang bản mã nguồn khác.

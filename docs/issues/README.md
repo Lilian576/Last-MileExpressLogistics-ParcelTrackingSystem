@@ -1,6 +1,6 @@
 # Week 1 GitHub Issue drafts
 
-All 9 drafts preserve the original User Story and Gherkin from m3.md. These are NOT published GitHub Issues. Role owners below are proposals based on TEAM.md; actual GitHub usernames for M1-M4 still require confirmation. Each published issue must have exactly one assignee.
+All 9 drafts preserve the original User Story and Gherkin from m3.md. These are NOT published GitHub Issues. Role owners below are planning labels only; verify the actual assignee on GitHub before publishing each issue. Each published issue must have exactly one assignee.
 
 | ID | Story | Proposed role | Body | GitHub Issue |
 |---|---|---|---|---|

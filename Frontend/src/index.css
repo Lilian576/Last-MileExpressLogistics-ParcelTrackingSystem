@@ -542,7 +542,7 @@ body::before {
     grid-template-columns: 1fr;
   }
 }
-/* Bản đồ vị trí tài xế (Leaflet) */
+/* Bản đồ vị trí tài xế (MapLibre GL) */
 .driver-map {
   height: 280px;
   border-radius: 16px;

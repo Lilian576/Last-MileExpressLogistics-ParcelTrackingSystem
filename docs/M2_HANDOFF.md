@@ -6,7 +6,7 @@ Bản làm việc `fix/m2-final` xuất phát từ `main` tại `8b61f25`. Các 
 
 1. Tạo issue từ các User Story trong `docs/issues/`, gắn một assignee cho mỗi issue và liên kết các đầu việc B01–B03 với issue tương ứng. Thêm issue vào Project với các cột Backlog, In Progress, Review và Done.
 2. Đối chiếu contract bên dưới với M1, M3 và M4. M3 review migration và seed trước khi merge. M1 review ba file tài xế đã đồng bộ trường xác nhận giao.
-3. Đồng bộ các thay đổi đã có trên `main` vào `develop` thông qua nhánh tích hợp. Giữ workflow frontend trên `main` khi đưa Docker và E2E từ PR #27 vào. Mở PR của M2 vào `develop` sau khi xử lý xung đột. PR cần reviewer khác tác giả. Dùng squash cho feature PR theo TEAM.md.
+3. Đồng bộ các thay đổi đã có trên `main` vào `develop` thông qua nhánh tích hợp. Giữ workflow frontend trên `main` khi đưa Docker và E2E từ PR #27 vào. Mở PR của M2 vào `develop` sau khi xử lý xung đột. PR cần reviewer khác tác giả. Chọn phương án merge theo quy trình PR đã thống nhất của repository.
 4. Trong Settings → Rules, kích hoạt rule cho `main`, yêu cầu PR, ít nhất một approval và các CI check của bản tích hợp. Khi phát hành, mở PR từ ứng viên đã kiểm thử vào `main`.
 
 ## 2. B01 – Vòng đời đơn và dữ liệu

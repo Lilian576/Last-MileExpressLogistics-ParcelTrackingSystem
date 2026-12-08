@@ -1,8 +1,6 @@
 # CloudShip — Frontend (Sender / Driver / Ops)
 
-Frontend do **M1 (Frontend/UI-UX Lead)** phụ trách, thuộc đồ án *Last-Mile Express Logistics & Parcel Tracking System*
-(môn Công nghệ phần mềm 502045, nhóm 4 người — xem [`TEAM.md`](../TEAM.md)).
-React 19 + TypeScript + Vite, React Router v7, Socket.io-client, Leaflet (bản đồ OpenStreetMap).
+Frontend của ứng dụng **CloudShip**, thuộc đề tài *Last-Mile Express Logistics & Parcel Tracking System* (môn Công nghệ phần mềm 502045), được xây dựng bằng React 19, TypeScript, Vite, React Router v7, Socket.IO Client và MapLibre GL. Bản đồ dùng OpenFreeMap, có OpenStreetMap dự phòng.
 
 - Wireframe & luồng UI: [`docs/WIREFRAME.md`](../docs/WIREFRAME.md)
 - Contract tích hợp M2/M3: [`docs/INTEGRATION.md`](../docs/INTEGRATION.md)
@@ -16,7 +14,7 @@ cd backend
 npm ci
 # .env: DATABASE_URL, JWT_SECRET, DEMO_SEED_PASSWORD (>= 12 ký tự, chỉ dùng cho DB phát triển)
 npx prisma migrate deploy
-npx prisma db seed        # tạo admin@example.test, shipper1@example.test, shipper2@example.test và 2 hub
+npx prisma db seed        # tạo tài khoản demo và 2 hub
 npm run start:dev         # http://localhost:3000
 ```
 
@@ -28,8 +26,7 @@ npm ci
 npm run dev               # http://localhost:5173 — mặc định gọi backend thật tại http://localhost:3000
 ```
 
-Tài khoản: khách tự đăng ký ở `/register`; `admin@example.test`, `shipper1@example.test`, `shipper2@example.test` có mật khẩu
-`DEMO_SEED_PASSWORD`. **Seed hiện chưa có tài khoản `warehouse_staff`** (xem mục 6).
+Seed tạo sẵn `customer@example.test`, `admin@example.test`, `warehouse@example.test`, `shipper1@example.test` và `shipper2@example.test`; các tài khoản này dùng mật khẩu `DEMO_SEED_PASSWORD`. Khách hàng cũng có thể tự đăng ký tại `/register`.
 
 ## 2. Chạy UI ở chế độ mock (chỉ để dev giao diện, KHÔNG dùng để nghiệm thu)
 
@@ -72,7 +69,7 @@ Phiên đăng nhập của 3 nhóm lưu ở 3 key `localStorage` riêng, nên t�
 | `PICKED_UP` | `shipper` | `depart_to_hub` |
 | `IN_TRANSIT` | `warehouse_staff` | `arrive_at_hub` (`isHubLocation: true`) |
 | `AT_HUB` | `warehouse_staff` | `dispatch_to_next_hub` (`isFinalHub: false`) |
-| `AT_HUB` → `OUT_FOR_DELIVERY` | `admin` (kiêm điều phối, theo D01) | `dispatch_last_mile` (`isFinalHub: true`) — **cần M3 thêm `admin` vào `allowedActors`**, xem mục 6 |
+| `AT_HUB` → `OUT_FOR_DELIVERY` | `admin` (đóng vai `dispatcher` trong service) | `dispatch_last_mile`; backend xác nhận đơn đang ở hub đích và tự chọn tài xế chặng cuối |
 | `OUT_FOR_DELIVERY` | `shipper` | `confirm_delivery` (cần `hasDeliveryProof`) / `report_failed_delivery` |
 | `RETURNING` | `shipper` | `confirm_return_to_sender` |
 
@@ -86,9 +83,9 @@ Phiên đăng nhập của 3 nhóm lưu ở 3 key `localStorage` riêng, nên t�
 | Đơn của tôi | `GET /api/parcels/mine` | JWT |
 | Tra cứu công khai | `GET /api/public/track/:code` (404 = mã không tồn tại) | — |
 | Đơn của tài xế | `GET /api/parcels/assigned/mine` | JWT + `shipper` |
-| Cập nhật trạng thái | `PATCH /api/parcels/:id/status` `{ event, ...guard }` | JWT |
-| Gán tài xế | `PATCH /api/parcels/:id/assign-courier` `{ pickupLat, pickupLng }` | JWT |
-| Danh sách đơn (vận hành) | `GET /api/parcels` | hiện **không yêu cầu** JWT (xem mục 6) |
+| Cập nhật trạng thái | `PATCH /api/parcels/:id/status` (`event`, tùy thao tác có `hubId` hoặc `deliveryProofRef`) | JWT + quyền theo trạng thái/đơn |
+| Gán tài xế | `PATCH /api/parcels/:id/assign-courier` (`destinationHubId`; tọa độ fallback chỉ dành cho đơn cũ) | JWT + `admin` |
+| Danh sách đơn (vận hành) | `GET /api/parcels` | JWT + vai trò `admin` hoặc `warehouse_staff` |
 
 ### WebSocket (Socket.io, `TrackingGateway`)
 
@@ -136,23 +133,15 @@ npm run build    # tsc -b && vite build
 
 CI (`.github/workflows/ci.yml`) chạy đúng 3 lệnh trên với Node 22.
 
-## 6. Phần bị chặn / phụ thuộc module khác
+## 6. Phạm vi và giới hạn hiện tại
 
-| # | Vấn đề | Phụ thuộc |
-|---|---|---|
-| 1 | `dispatch_last_mile` trong `transition-table.ts` hiện chỉ cho actor `dispatcher` (enum `Role` không có). UI đã đặt nút cho `admin` theo D01 nên **backend trả 403 cho tới khi M3 thêm `admin` vào `allowedActors`**; sau đó không cần sửa UI. | M3 |
-| 2 | Seed không có tài khoản `warehouse_staff` → chưa thể demo tiếp nhận tại hub trên DB mới. | M3 |
-| 3 | Backend không lưu / không trả vị trí GPS gần nhất; `parcel.location.updated` không có trường nguồn (thật/giả lập) → khách chỉ thấy vị trí nhận được trong phiên và không phân biệt được nguồn. | M2 |
-| 4 | `assignCourier` không emit `parcel.status.updated` → trang tracking của khách không tự cập nhật khi đơn chuyển `CREATED → PENDING_PICKUP`. | M2 |
-| 5 | Trên `main`, `GET /api/parcels` (gồm SĐT/địa chỉ) chưa yêu cầu JWT/role; nhánh `fix/m2-backend` đã giới hạn cho `admin`/`warehouse_staff`. UI luôn gửi Bearer nên chạy được với cả hai. | M2 (merge B02) |
-| 6 | Các cờ guard (`isAssignedCourier`, `isHubLocation`, `isFinalHub`, `hasDeliveryProof`) do client gửi và backend tin theo; `INTEGRATION.md` yêu cầu lấy từ DB. `driver:location` trên `main` chưa xác thực JWT (đã có ở `fix/m2-backend`; UI đã gửi `auth.token`). | M2/M3 |
-| 7 | `docs/INTEGRATION.md` mô tả payload `parcel.status.updated` là `{ trackingCode, status, updatedAt }` (nhãn rút gọn), còn code gateway phát `{ trackingCode, currentStatus, event }`. Frontend bám code; cần M2/M3 chốt bản nào là chuẩn. | M2/M3 |
-| 8 | Phí (`fee`) không lưu DB → "Đơn của tôi" ẩn phí; địa chỉ/toạ độ người gửi không được lưu. | M2 |
-| 9 | Chưa có link Figma trong repo. | M1 bổ sung (xem `docs/WIREFRAME.md`) |
-| 11 | Xác nhận giao hàng vẫn là checkbox → cờ `hasDeliveryProof`; backend chưa có trường dữ liệu bằng chứng (ảnh/chữ ký). Chờ contract D01. | M3 |
-| 10 | Chưa chạy E2E với backend thật trong môi trường CI/sandbox (cần PostgreSQL); `npm test` dùng mock fetch/socket. | M4 |
+- Backend lưu phí và tọa độ đơn hàng; vị trí GPS gần nhất được lưu để trang tra cứu có thể đồng bộ lại sau khi kết nối. Nguồn GPS có thể là vị trí trình duyệt hoặc dữ liệu giả lập; khi nghiệm thu cần ghi rõ nguồn đã dùng.
+- Trường `deliveryProof` lưu chuỗi tham chiếu do tài xế nhập. Hệ thống hiện chưa tải lên hoặc xác minh ảnh, chữ ký hay mã OTP, nên không mô tả chuỗi này như bằng chứng đã được kiểm chứng.
+- Máy trạng thái có các chuyển tiếp giao lại và quá hạn, nhưng repository chưa có tác vụ nền tự kích hoạt các chuyển tiếp đó. Các luồng giao thất bại, thử lại, hoàn trả và thất lạc cần được nghiệm thu riêng trước khi khẳng định hoàn chỉnh.
+- Chế độ mock chỉ dành cho phát triển một số luồng giao diện; màn hình vận hành cần backend thật. Khi demo/nghiệm thu, đặt `VITE_USE_MOCK=false`.
+- CI có các bước lint, kiểm thử và build frontend; backend chạy lint, migration/seed, kiểm thử đơn vị, build, E2E và kiểm thử API. Kết quả CI chỉ chứng minh commit tương ứng với lần chạy, không tự chứng minh một ZIP khác có cùng mã nguồn.
 
-## 6b. Cấu trúc thư mục
+## 7. Cấu trúc thư mục
 
 ```
 Frontend/
@@ -165,5 +154,4 @@ Frontend/
   public/favicon.svg
 ```
 
-Không có thư mục `src/` ở gốc repo (bản sao đã bị xóa) — mọi mã nguồn Frontend nằm trong `Frontend/src/`.
-Đã xóa các asset không còn được tham chiếu: `src/assets/{hero.png,react.svg,vite.svg}`, `public/icons.svg`.
+Mã nguồn giao diện nằm trong `Frontend/src/`; tài nguyên tĩnh được phục vụ từ `Frontend/public/`.

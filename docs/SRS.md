@@ -1,6 +1,6 @@
-# SRS cuối kỳ LẹMail
+# Đặc tả yêu cầu phần mềm — CloudShip
 
-Bản bàn giao M3 ngày 25/11/2026 cho D01–D03. Mốc code đối chiếu develop a230451 sau PR #34. Nhánh tích hợp phải qua review và nghiệm thu Q03 trước khi xác lập release. Tài liệu mô tả yêu cầu, hành vi thực có và các khoảng trống được giao rõ người phụ trách.
+Bản đặc tả được lập ngày 25/11/2026 cho các nội dung D01–D03, đối chiếu mốc develop a230451 sau PR #34. Các ghi chú “chờ nghiệm thu” trong tài liệu phản ánh tình trạng tại thời điểm soạn; kết quả nghiệm thu ngày 07/12/2026 được ghi riêng trong [checklist M4](./M4_ACCEPTANCE_CHECKLIST.md). Đây là tài liệu đặc tả và truy vết yêu cầu, không phải khẳng định mọi nhánh nghiệp vụ đã được nghiệm thu.
 
 ## 1. Phạm vi
 
@@ -24,9 +24,9 @@ User Story và Gherkin gốc tại m3.md mục 1, bản thảo issue tại issue
 | FR-08 Hủy | US-08 | Chủ đơn hủy trước lấy hàng, đóng assignment | Service kiểm chủ đơn từ DB và đóng assignment cancelled; chờ Q03 |
 | FR-09 Thất lạc | US-09 | >72 giờ ở IN_TRANSIT/AT_HUB → LOST | Guard có, job SLA/ticket còn thiếu |
 | FR-10 Tracking | US-01–09 | Mã tracking, timeline, socket theo room | REST có location nullable, socket và GPS được lưu sau kiểm quyền; chờ Q03 reconnect |
-| FR-11 Auth | TEAM tuần 2 | Register chỉ customer, login JWT, phân quyền theo DB | Có guard và quyền chủ đơn/assignment/GPS từ DB; chờ Q01/Q03 |
-| FR-12 Sự kiện | TEAM tuần 4 | Sau commit, không phát khi rollback | ParcelNotifierService nhận history ID/snapshot sau create, assign và status |
-| FR-13 Pricing | TEAM tuần 2 | VND nhất quán, reload lấy phí đã lưu | API create lưu feeVnd, tải lại trả phí đã lưu |
+| FR-11 Auth | Topic 4 | Register chỉ customer, login JWT, phân quyền theo DB | Có guard và quyền chủ đơn/assignment/GPS từ DB; chờ Q01/Q03 |
+| FR-12 Sự kiện | Topic 4 | Sau commit, không phát khi rollback | ParcelNotifierService nhận history ID/snapshot sau create, assign và status |
+| FR-13 Pricing | Topic 4 | VND nhất quán, reload lấy phí đã lưu | API create lưu feeVnd, tải lại trả phí đã lưu |
 | FR-14 Webhook | Topic 4 / B03 | POST có ký sau commit, lỗi receiver không sửa trạng thái | ParcelNotifierService gửi HMAC, timeout 2000 ms, log lỗi; chưa retry/outbox |
 
 ## 3. Quyền và trạng thái
@@ -41,7 +41,7 @@ Status, history, failedAttemptCount và assignment phải cùng transaction. C�
 
 ERD trong m3.md và uml/erd.puml phản ánh User, Parcel, ParcelStatusHistory, Location, DeliveryAssignment. Migration cũ được giữ nguyên. Migration mới thêm feeVnd, senderLat/Lng, receiverLat/Lng, deliveryProof, deliveredAt dưới dạng nullable.
 
-Dữ liệu cũ thiếu trường vẫn đọc được với giá trị null. Không backfill số 0 hoặc giả bằng chứng giao cho đơn DELIVERED cũ. Không tự tính lại phí đơn cũ. API tạo đơn hiện lưu phí/tọa độ. API confirm_delivery trim deliveryProofRef rồi lưu vào deliveryProof, tối đa 200 ký tự; hiện kiểm chuỗi không rỗng, chưa xác minh ảnh/chữ ký/OTP. deliveredAt đang được code a230451 gán ở mọi lần updateStatus nên chưa dùng riêng cột này làm bằng chứng thời điểm giao. Quy tắc assignment và bằng chứng tối thiểu tại INTEGRATION.md.
+Dữ liệu cũ thiếu trường vẫn đọc được với giá trị null. Không backfill số 0 hoặc giả bằng chứng giao cho đơn DELIVERED cũ. Không tự tính lại phí đơn cũ. API tạo đơn hiện lưu phí/tọa độ. API confirm_delivery trim deliveryProofRef rồi lưu vào deliveryProof, tối đa 200 ký tự; hiện kiểm chuỗi không rỗng, chưa xác minh ảnh/chữ ký/OTP. Ở mốc lịch sử a230451, deliveredAt được gán ở mọi lần updateStatus. Trong mã nguồn đóng gói hiện tại, trường này chỉ được gán khi confirm_delivery; dữ liệu lịch sử vẫn cần được đánh giá theo giá trị đã lưu, không suy ra lại thời điểm giao. Quy tắc assignment và bằng chứng tối thiểu tại INTEGRATION.md.
 
 Seed có admin, warehouse_staff, customer, hai shipper có tọa độ và hai hub, chạy lại giữ dữ liệu có sẵn. Không có tài khoản system/dispatcher và không có mật khẩu mặc định trong Git.
 
